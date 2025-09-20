@@ -19,7 +19,7 @@ int main() {
     return 0;
   } else {
     printf("Parent process (pid:%d)\n", (int) getpid());
-    //x--;
+    x--;
   }
   wait(&rc);
   printf("Final Value of x: %d, (pid: %d)\n", x, (int) getpid());

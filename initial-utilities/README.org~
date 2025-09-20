@@ -4,6 +4,7 @@
 * Initial Utilities
 
 Starting project for OSTEP book to see if you have appropriate knowledge of C. Contains 4 projects-
-  + wcat - Reimplementation of cat
-  + wgrep - Reimplementation of grep
-  + wzip & wunzip
+  + [X] wcat - Reimplementation of cat
+  + [X] wgrep - Reimplementation of grep
+  + [X] wzip & wunzip
+   
