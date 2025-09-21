@@ -3,4 +3,4 @@
 
 * Operating Systems: Three Easy Pieces
 
-This repo contains
+This repo contains projects and homework problems related to the book Operating Systems: Three Easy Pieces.
