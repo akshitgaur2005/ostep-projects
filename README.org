@@ -1,5 +1,5 @@
-#:title: README
-#:author: Akshit Gaur
+#+title: README
+#+author: Akshit Gaur
 
 * Operating Systems: Three Easy Pieces
 
