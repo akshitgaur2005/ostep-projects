@@ -1,0 +1,77 @@
+#+title: Scheduling
+#+author: Akshit Gaur
+#+date: <2025-09-26>
+#+options: toc:nil
+
+* Chapter 7
+Use [[https://github.com/remzi-arpacidusseau/ostep-homework/blob/master/cpu-sched/scheduler.py][scheduler.py]].
+** Q: Compute the response time and turnaround time when three jobs of lenght 200 with SJF and FIFO schedulers.
+Ans:
+     - SJF -
+      + Response Time - $\frac{0 + 200 + 400}{3} = 200$
+      + Turnaround Time - $\frac{200 + 400 + 600}{3} = 400$
+     - FIFO -
+      + Response Time - $\frac{0 + 200 + 400}{3} = 200$
+      + Turnaround Time - $\frac{200 + 400 + 600}{3} = 400$       
+
+** Q: Now do the same but with jobs of different lengths: 100, 200, and 300.
+Ans:
+- SJF -
+  + Response Time - $\frac{0 + 100 + 300}{3} = 133.33$
+  + Turnaround Time - $\frac{100 + 300 + 600}{3} = 333.33$
+- FIFO -
+  + Response Time - $\frac{0 + 100 + 300}{3} = 133.33$
+  + Turnaround Time - $\frac{100 + 300 + 600}{3} = 333.33$
+
+** Q: Now do the same, but also with RR and time slice of 1.
+Ans:
+    - Response Time -
+      $\frac{0 + 1 + 2}{3} = 1$
+    - Turnaround Time -
+      $\frac{300 + (300 + 200) + (300 + 200 + 100)}{3} = 466.66$
+
+** Q: For what types of worloads does SJF deliver the same turnaround times as FIFO?
+Ans: It gives the same turnaround time as FIFO when jobs do not arrive simultaneosly, as SJF is not preemptive, it behaves just like FIFO, or where Shortest Jobs arrive first.
+
+** Q: For what types of workloads and quantum lengths does SJF deliver the same response times as RR?
+Ans: Where either atmost one job is active at a time, or where all jobs take one time quantum at most.
+
+** Q: What happens to response time with SJF as job lengths increase? Can you use the simulator to demonstrate the trend.
+Ans:
+#+begin_example
+Job Length: 100, 200, 300
+Average -- Response: 133.33
+
+Job length: 100, 200, 600
+Average -- Response: 133.33
+
+Job Lenght: 1000, 2000, 3000
+Average -- Response: 1333.33
+#+end_example
+As can be seen, response time is proportional to the time required by the shortest job.
+
+** Q: What happens to response time with RR as quantum lengths increase? Can you write an equation that gives the worst-case response-time, given /N/ jobs?
+Ans:
+#+begin_example
+Job Lenghts: 100, 200, 300
+
+q: 1
+Average -- Response: 1.00
+
+q: 10
+Average -- Response: 10.00
+
+q: 100
+Average -- Response: 100.00
+
+q: 200
+Average -- Response: 133.33
+
+q: 300
+Average -- Response: 133.33
+
+q: 1000
+Average -- Response: 133.33
+#+end_example
+
+Equation - $R = (N - 1) \dot q$
