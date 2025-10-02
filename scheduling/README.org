@@ -75,3 +75,160 @@ Average -- Response: 133.33
 #+end_example
 
 Equation - $R = (N - 1) \dot q$
+
+
+
+* Chapter 8
+Use [[https://github.com/remzi-arpacidusseau/ostep-homework/blob/master/cpu-sched-mlfq/mlfq.py][mlfq.py]]
+** Q: Run a few randomly-generated problems with just two jobs and two queues; compute the MLFQ execution trace for each. Make your life easier by limiting the length of each job and turning off I/O's.
+Ans:
+#+begin_example
+$ guix shell python -- ./mlfq.py -s 100 -n 2 -j 2 -m 10 -M 0 -q 1 -a 2
+
+Here is the list of inputs:
+OPTIONS jobs 2
+OPTIONS queues 2
+OPTIONS allotments for queue  1 is   2
+OPTIONS quantum length for queue  1 is   1
+OPTIONS allotments for queue  0 is   2
+OPTIONS quantum length for queue  0 is   1
+OPTIONS boost 0
+OPTIONS ioTime 5
+OPTIONS stayAfterIO False
+OPTIONS iobump False
+
+
+For each job, three defining characteristics are given:
+  startTime : at what time does the job enter the system
+  runTime   : the total CPU time needed by the job to finish
+  ioFreq    : every ioFreq time units, the job issues an I/O
+              (the I/O takes ioTime units to complete)
+
+Job List:
+  Job  0: startTime   0 - runTime   2 - ioFreq   0
+  Job  1: startTime   0 - runTime   7 - ioFreq   0
+
+Compute the execution trace for the given workloads.
+
+[ TIME 0 ] Job begins by Job 0
+[ TIME 0 ] Job begins by Job 1
+[ TIME 0 ] Run Job 0 at Priority 1 (rem time 1, rem allot 1)
+[ TIME 1 ] Run Job 1 at Priority 1 (rem time 6, rem allot 1)
+[ TIME 2 ] Run Job 0 at Priority 1 (rem time 0, rem allot 0)
+[ TIME 3 ] Run Job 1 at Priority 1 (rem time 5, rem allot 0)
+[ TIME 4 ] Job 0 finishes
+[ TIME 4 ] Run Job 1 at Priority 0 (rem time 4, rem allot NA)
+[ TIME 5 ] Run Job 1 at Priority 0 (rem time 3, rem allot NA)
+[ TIME 6 ] Run Job 1 at Priority 0 (rem time 2, rem allot NA)
+[ TIME 7 ] Run Job 1 at Priority 0 (rem time 1, rem allot NA)
+[ TIME 8 ] Run Job 1 at Priority 0 (rem time 0, rem allot NA)
+[ TIME 9 ] Job 1 finishes
+#+end_example
+
+** Q: How would you run the scheduler to reproduce each of the examples in the chapter?
+Ans:
+1. *Example 1: A Single Long-Running Job*
+   =guix shell python -- ./mlfq.py -n 3 -l 0,10,0 -q 1 -a 1 -c=
+2. *Example 2: Along Came A Short Job*
+   =guix shell python -- ./mlfq.py -n 3 -l 0,20,0:10,2,0 -q 1 -a 1 -c=
+3. *Example 3: What About I/O?*
+   =guix shell python -- ./mlfq.py -n 3 -l 0,20,0:3,10,1 -q 1 -a 2 -c -i 1 -S=
+
+** Q: How would you configure the scheduler parameters to behave just like a round-robin scheduler?
+Ans: =./mlfq.py -n 1=
+
+** Q: Craft a workload with two jobs and scheduler parameters so that one job takes advantage of the older Rules 4a and 4b (turned on with the -S flag) to game the scheduler and obtain 99% of the CPY over a particular time interval.
+Ans: =./mlfq.py -n 100 -a 1 -l 0,500,0:100,200,100 -c -S=
+
+** Q: Given a system with quantum length of 10ms in its highest queue, how often would you have to boost jobs back to the highest priority level (with the -B flag) in order to guarantee that a single long-running (and potentially starving) job gets atleast 5% of the CPU?
+Ans: Let's assume the highest priority queue always contains processes as the worst case, then, for our process to get atleast 5% of CPU, with 10ms quantum length-
+
+    $0.05 * 10ms = 0.5ms$
+
+    Therefore, our process requires 0.5ms of every 10ms.
+    Converting it to a multiple of 10ms,
+
+    => 50ms of every 1000ms
+    Therefore, boost needs to happen 5 times for every 1000ms
+                              => 1 time every 200ms!
+
+** Q: One question that arises in scheduling is which end of a queue to add a job that just finished I/O; the -I flag changes this behaviour for this scheduling simulator. Play around with some workloads and see if you can see the effect of this flag.
+Ans: ??
+
+
+* Chapter 9
+Use [[https://github.com/remzi-arpacidusseau/ostep-homework/blob/master/cpu-sched-lottery/lottery.py][lottery.py]]
+
+** Q: Compute the solutions for simulations with 3 jobs and random seeds of 1, 2, and 3.
+Ans:
+#+begin_example
+s=1
+
+
+Here is the job list, with the run time of each job: 
+  Job 0 ( length = 1, tickets = 84, 0->83 )
+  Job 1 ( length = 7, tickets = 25, 84->108)
+  Job 2 ( length = 4, tickets = 44, 109->152 )
+
+Therefore, total tickets = 84 + 25 + 44
+                         = 153
+
+[ TIME 0 ] Winning Ticket = 651593 % 153 = 119
+           Selected Job = Job 2
+	   Run Job 2 (rem 3)
+[ TIME 1 ] Winning Ticket = 788724 % 153 = 9
+           Selected Job = Job 0
+	   Run Job 0 (rem 0)
+	   FINISHED Job 0
+
+New Job list-
+  Job 1 ( length = 7, tickets = 25, 0->24)
+  Job 2 ( length = 3, tickets = 44, 25->68)
+  Total Tickets = 69
+
+	   
+[ TIME 2 ] Winning Ticket = 93859 % 69 = 19
+           Selected Job = Job 1
+	   Run Job 1 (rem 6)
+[ TIME 3 ] Winning Ticket = 28347 % 69 = 57
+           Selected Job = Job 2
+	   Run Job 2 (rem 2)
+[ TIME 4 ] Winning Ticket = 835765 % 69 = 22
+           Selected Job = Job 1
+	   Run Job 1 (rem 5)
+[ TIME 5 ] Winning Ticket = 432767 % 69 = 68
+           Selected Job = Job 2
+	   Run Job 2 (rem 1)
+[ TIME 6 ] Winning Ticket = 762280 % 69 = 37
+           Selected Job = Job 2
+	   Run Job 2 (rem 0)
+	   FINISHED Job 2
+
+Only Job 1 remains now
+
+[ TIME 7 ] Run Job 1 (rem 4)
+[ TIME 8 ] Run Job 1 (rem 3)
+[ TIME 9 ] Run Job 1 (rem 2)
+[ TIME 10 ] Run Job 1 (rem 1)
+[ TIME 11 ] Run Job 1 (rem 0)
+            FINISHED Job 1
+#+end_example
+
+** Q: Now run with two specific jobs: each of length 10 but one (job 0) with just one ticket and the other (job 1) with 100. What happens when number of tickets is so unbalanced? Will job 0 ever run before job 1? How often? In general, what does such a ticket imbalance do to the behaviour of lottery scheduling?
+Ans: It leads to starvation of the process with fewer tickets. The chances of Job 0 finishing before Job 1 are really, really low! 1 / 10.
+
+** Q: When running with two jobs of length 100 and equal ticket allocations of 100, how unfair is the scheduler? Run with some different random seeds to determine the (probabilistic) answer; let unfairness be determined by how much earlier one job finishes than the other.
+Ans: Seed 1 -> 200 / 196 = 1.02
+     Seed 2 -> 200 / 190 = 1.05
+     Seed 3 -> 196 / 200 = 0.98
+
+     As we can see, it is mostly fair!
+  
+** Q: How does your answer to the previous question change as the quantum size gets larger?
+Ans: Using seed 1,
+
+     Quantum 1 -> 200 / 196 = 1.02
+     Quantum 5 -> 200 / 190 = 1.05
+     Quantum 10 -> 200 / 160 = 1.25
+
+     Unfairness increases with quantum size.
