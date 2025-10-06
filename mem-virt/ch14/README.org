@@ -14,5 +14,11 @@ Program received signal SIGSEGV, Segmentation fault.
 ** Q: Finally, use the =valgrind= tool. What happens when you run =valgrind --leak-check=yes null=? Can you interpret the output from the tool?
 Ans: Yes, I can interpret the output. =Address 0x0 is not stack'd, malloc'd or (recently) free'd= indicates the NULL pointer and our attempt at dereferencing it.
 
-** Q: Write a simple program that allocates memory using =malloc()= but forgets to free it before exiting. What happens when this program runs? Can you use =gdb= to find any problems in it? How about =valgrind=?
+** Q: Write a simple program ([[file:./forgot-free.c][forgot-free.c]]) that allocates memory using =malloc()= but forgets to free it before exiting. What happens when this program runs? Can you use =gdb= to find any problems in it? How about =valgrind=?
 Ans: Nothing unexpected happens. =gdb= does not point out any difference either! On the other hand =valgrind= accurately pinpoints it down to the byte that was lost!
+
+** Q: Create a program ([[file:./after-free.c][after-free.c]]) that allocates an array of integers, frees them, and then tries to print the value of one of the elements of the array. Does the program run? What happens when you use =valgrind= on it?
+Ans: Running the program by itself works and prints 5 for me. =valgrind= correctly points out the invalid read inside a block that was already freed.
+
+** Q: Now pass a funny value to free (eg., a pointer in the middle of the array you created above). What happens? Do you need tools to find this type of problem?
+Ans: No, compilation fails with =free(): invalid pointer=. In [[file:./funny-free.c][funny-free.c]].
