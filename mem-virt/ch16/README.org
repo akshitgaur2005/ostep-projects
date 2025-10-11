@@ -1,0 +1,57 @@
+#+title: Chapter 16
+#+author: Akshit Gaur
+
+Use [[https://github.com/remzi-arpacidusseau/ostep-homework/blob/master/vm-segmentation/segmentation.py][segmentation.py]]
+
+** Q: Translate these addresses-
+*1. =segmentation.py -a 128 -p 512 -b 0 -l 20 -B 512 -L 20 -s 0=.*
+Ans:
+#+begin_example
+Address Space Size: 128 (7 bits)
+Physical Space Size: 512
+
+Segment 0 base : 0 (grows positive)
+Segment 0 limit: 20
+
+Segment 1 base : 512 (grows negative)
+Segment 1 limit: 20
+
+VA 0: 108 -> Top Bit = 1 -> Segment 1
+          -> Offset = 44
+	  -> Subtracting limit = 44 - 64 = -20
+	  -> 512 - 20 = 492
+
+VA 1: 97 -> binary = 1100001 -> Top Bit = 1 Segment 1
+         -> Offset = 33
+	 -> Subtracting = 33 - 64 = -31 (31 >= 20)
+	 Invalid Access
+
+VA 2: 53 -> 0110101 -> Segment 0
+         -> Offset = 53
+	 Invalid
+
+VA 3: 33 -> 0100001 -> Segment 0
+         -> Offset = 33
+	 Invalid
+
+VA 4: 65 -> 1000001 -> Segment 1
+         -> Offset = 1
+	 -> Subtracting = 1 - 64 = -63
+	 Invalid
+#+end_example
+
+** Q: Using the parameters from the previous question, what is the highest legal virtual address in segment 0? What about the lowest legal virtual address in segment 1? What are the lowest and highest illegal addresses in the entire address space? Finally, how would you run =segmentation.py= with the =-A= flag to test if you are right?
+Ans:
+1. 19
+2. 108
+3. 20, 107
+4. =./segmentation.py -a 128 -p 512 -b 0 -l 20 -B 512 -L 20 -A 19,20,107,108 -c=   
+
+** Q: Let's say we have a tiny 16-bit address space in a 128-byte physical memory. What base and bounds would you set up so as to get the simulator to generate the following translation results for the following input stream: valid, valid, violation, ..., violation, valid, valid? Assume the following parameters =segmentation.py -a 16 -p 128 -A 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 --b0 ? --l0 ? --b1 ? --l1 ?=
+Ans: b0 = 0, l0 = 2, b1 = 128, l1 = 2
+
+** Q: Assume we want to generate a problem where roughly 90% of the randomly-generated virtual addresses are valid. How should you configure the simulator to do so? Which parameters are important to getting this outcome?
+Ans: The limits basically need to cover 90% of the address space together (assuming b0 and b1 are valid). l0 and l1 are the most important parameters. One sim config is =-a 100 -p 512 --b0 0 --l0 45 --b1 512 --l1 45=.
+
+** Q: How can you run the simulator such that no virtual addresses are valid?
+Ans: Set limit to 0.
