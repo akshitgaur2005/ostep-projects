@@ -1,0 +1,172 @@
+#+title: Chapter 17
+#+author: Akshit Gaur
+
+Use [[https://github.com/remzi-arpacidusseau/ostep-homework/blob/master/vm-freespace/malloc.py][malloc.py]]
+
+** Q: Run with flags =-n 10 -H 0 -p BEST -s 0=. Can you predict what =malloc()= / =free()= will return? Can you guess the state of the free list after each request? What do you notice about the free list over time?
+Ans:
+#+begin_example
+seed 0
+size 100
+baseAddr 1000
+headerSize 0
+alignment -1
+policy BEST
+listOrder ADDRSORT
+coalesce False
+numOps 10
+range 10
+percentAlloc 50
+allocList 
+compute False
+
+ptr[0] = Alloc(3) returned 1000
+List [ Addr: 1003, size: 97 ]
+
+Free(ptr[0])
+returned 0
+List [1000, 3]->[1003, 97]
+
+ptr[1] = Alloc(5) returned 1003
+List [1000, 3]->[1008, 92]
+
+Free(ptr[1])
+returned 0
+List [1000, 3]->[1003, 5]->[1008, 92]
+
+ptr[2] = Alloc(8) returned 1008
+List [1000, 3]->[1003, 5]->[1016, 84]
+
+Free(ptr[2])
+returned 0
+List [1000, 3]->[1003, 5]->[1008, 8]->[1016, 84]
+
+ptr[3] = Alloc(8) returned 1008
+List [1000, 3]->[1003, 5]->[1016, 84]
+
+Free(ptr[3])
+returned 0
+List [1000, 3]->[1003, 5]->[1008, 8]->[1016, 84]
+
+ptr[4] = Alloc(2) returned 1000
+List [1002, 1]->[1003, 5]->[1008, 8]->[1016, 84]
+
+ptr[5] = Alloc(7) returned 1008
+List [1002, 1]->[1003, 5]->[10015, 1]->[1016, 84]
+#+end_example
+There is LOT of external fragmentation!
+
+** Q: How are the results different when using a WORST fit policy? What changes?
+Ans:
+#+begin_example
+seed 0
+size 100
+baseAddr 1000
+headerSize 0
+alignment -1
+policy WORST
+listOrder ADDRSORT
+coalesce False
+numOps 10
+range 10
+percentAlloc 50
+allocList 
+compute False
+
+ptr[0] = Alloc(3) returned 1000
+List [ Addr: 1003, size: 97 ]
+
+Free(ptr[0])
+returned 0
+List [1000, 3] [1003, 97]
+
+ptr[1] = Alloc(5) returned 1003
+List [1000, 3] [1008, 92]
+
+Free(ptr[1])
+returned 0
+List [1000, 3] [1003, 5] [1008, 92]
+
+ptr[2] = Alloc(8) returned 1008
+List [1000, 3] [1003, 5] [1016, 84]
+
+Free(ptr[2])
+returned 0
+List [1000, 3] [1003, 5] [1008, 8] [1016, 84]
+
+ptr[3] = Alloc(8) returned 1016
+List [1000, 3] [1003, 5] [1008, 8] [1024, 76]
+
+Free(ptr[3])
+returned 0
+List [1000, 3] [1003, 5] [1008, 8] [1016, 8] [1024, 76]
+
+ptr[4] = Alloc(2) returned 1024
+List [1000, 3] [1003, 5] [1008, 8] [1016, 8] [1026, 74]
+
+ptr[5] = Alloc(7) returned 1026
+List [1000, 3] [1003, 5] [1008, 8] [1016, 8] [1033, 67]
+#+end_example
+WORST fit policy results in absurd amount of fragmentation! Without coalescing, it would just result in very large amount of very small segments of memory!!
+
+** Q: What about FIRST? What speeds up when you use first fit?
+Ans:
+#+begin_example
+seed 0
+size 100
+baseAddr 1000
+headerSize 0
+alignment -1
+policy BEST
+listOrder ADDRSORT
+coalesce False
+numOps 10
+range 10
+percentAlloc 50
+allocList 
+compute False
+
+ptr[0] = Alloc(3) returned 1000
+List [ Addr: 1003, size: 97 ]
+
+Free(ptr[0])
+returned 0
+List [1000, 3] [1003, 97]
+
+ptr[1] = Alloc(5) returned 1003
+List [1000, 3] [1008, 92]
+
+Free(ptr[1])
+returned 0
+List [1000, 3] [1003, 5] [1008, 92]
+
+ptr[2] = Alloc(8) returned 1008
+List [1000, 3] [1003, 5] [1016, 84]
+
+Free(ptr[2])
+returned 0
+List [1000, 3] [1003, 5] [1008, 8] [1016, 84]
+
+ptr[3] = Alloc(8) returned 1008
+List [1000, 3] [1003, 5] [1016, 84]
+
+Free(ptr[3])
+returned 0
+List [1000, 3] [1003, 5] [1008, 8] [1016, 84]
+
+ptr[4] = Alloc(2) returned 1000
+List [1002, 1] [1003, 5] [1008, 8] [1016, 84]
+
+ptr[5] = Alloc(7) returned 1008
+List [1002, 1] [1003, 5] [10015, 1] [1016, 84]
+#+end_example
+The result, in this example, is same as BEST policy, but with boost to search speed. You no longer have to go through the entire free list to determine allocation!
+
+** Q: For the above questions, how the list is kept ordered can affect the time it takes to find a free location for some of the policies. Use the different free list orderings (ADDRSORT, SIZESORT+, SIZESORT-) to see how the policies and list orderings interact.
+In SIZESORT+, FIRST behaves like BEST, whereas in SIZESORT-, FIRST behaves like WORST!
+** Q: Coalescing of free list can be quite important. Increase the number of random allocations (say 100). What happens to larger allocation requests over time? Run with and without coalescing. What differences in outcome do you see? How big is the free list over time in each case? Does the ordering of the list matter in this case?
+1. Over time larger allocation requests start to fail.
+2. With Coalescing, this thing does not happen.
+3. Without coalescing, the free list gets huge with each node having very small size, with coalescing, the free list remains small.
+4. YES!! ADDRSORT, seems to be the best with FIRST as it leaves patches of memory unused which can be coalesced!
+
