@@ -10,7 +10,7 @@ In two-level table, we would need two, for =PDE= and =PTE=.
 In three-level table, we would need three, for =PDE1=, =PDE2=, and =PTE=.
 
 ** Q: Use the simulator to perform translation given random seeds 0, 1, and 2, and check your answers using the -c flag. How many memory references are needed to perform each lookup?
-1. Seed 0
+Seed 0
    #+begin_example
    ARG seed 0
    ARG allocated 64
@@ -159,37 +159,62 @@ In three-level table, we would need three, for =PDE1=, =PDE2=, and =PTE=.
    Virtual Address 3e99: Translates To What Physical Address (And Fetches what Value)? Or Fault?
    #+end_example
 
-   VA 0x611c = 110 0001 0001 1100
-                         - VPN = 110 0001 000
-                            Offset = 11100
-                         - PDIndex = 110 00 = 24 -> 0xa1 = 1 010 0001
-                           - Valid | 0x21 = 33 = 010 0001
-                              PDE = 33
-                         - PTIndex = 01 000 = 8 -> 0xb5 = 1 011 0101
-                           - Valid | 0x35 = 53
-                              PTE = 53
-                         - Physical Addr = 011 0101 11100
-                         - Content = 0x08
+1. VA 0x611c = 110 0001 0001 1100
+   - VPN = 110 0001 000
+   - Offset = 11100
+   - PDIndex = 110 00 = 24 -> 0xa1 = 1 010 0001
+     - Valid | 0x21 = 33 = 010 0001
+     - PDE = 33
+   - PTIndex = 01 000 = 8 -> 0xb5 = 1 011 0101
+     - Valid | 0x35 = 53
+     - PTE = 53
+   - Physical Addr = 011 0101 11100
+   - Content = 0x08
 
-   VA 0x3da8 = 011 1101 1010 1000 -> VPN = 011 1101 101
-                                     Offset = 01000
-                                  -> PDIndex = 011 11 = 15 -> 0xd6 = 1 101 0110
-                                     -> Valid | 0x55 = 85 = 101 0101
-                                     -> PDE = 85
-                                  -> PTIndex = 01 101 = 13 -> 0x7f = 0 111 1111
-                                     -> Invalid
-                                  -> FAULT!
+2. VA 0x3da8 = 011 1101 1010 1000
+   - VPN = 011 1101 101
+   - Offset = 01000
+   - PDIndex = 011 11 = 15 -> 0xd6 = 1 101 0110
+     - Valid | 0x55 = 85 = 101 0101
+     - PDE = 85
+   - PTIndex = 01 101 = 13 -> 0x7f = 0 111 1111
+     - Invalid
+   - FAULT!
 
-   VA 0x17f5 = 001 0111 1111 0101 -> VPN = 001 0111 111
-   Offset = 10101
-                                  -> PDIndex = 001 01 = 5 -> 0xd4 = 1 101 0100
-                                     -> Valid | 0x54
-                                     -> PDE = 0x54 = 84
-                                  -> PTIndex = 11 111 = 31 -> 0xce = 1 100 1110
-                                     -> Valid | 0x4e
-                                     -> PTE = 78
-                                  -> Physical Addr = 100 1110 10101
-                                  -> Content = 0x1c
+3. VA 0x17f5 = 001 0111 1111 0101
+   - VPN = 001 0111 111
+   - Offset = 10101
+   - PDIndex = 001 01 = 5 -> 0xd4 = 1 101 0100
+     - Valid | 0x54
+     - PDE = 0x54 = 84
+   - PTIndex = 11 111 = 31 -> 0xce = 1 100 1110
+     - Valid | 0x4e
+     - PTE = 78
+   - Physical Addr = 100 1110 10101
+   - Content = 0x1c
 
-   VA 0x7f6c = 111 1111 0110 1100 -> VPN = 111 1111 011
-                                     Offset = 
+4. VA 0x7f6c = 111 1111 0110 1100
+   - VPN = 111 1111 011
+   - Offset = 01100
+   - PDIndex = 111 11 = 31 -> 0xff = 1 111 1111
+     - Valid | 0x7f
+     - PDE = 0x7f = 127
+   - PTIndex = 11 011 = 23 -> 0x7f = 0 111 1111
+     - Invalid
+   - FAULT!
+
+5. VA 0xbad = 000 1011 1010 1101
+   - VPN = 000 1011 101
+   - Offset = 01101
+   - PDIndex = 000 10 = 2 -> 0xe0 = 1 110 0000
+     - Valid | 0x60
+     - PDE = 0x60 = 96
+   - PTIndex = 11 101 = 29 -> 0x7f = 0 111 1111
+     - Invalid
+   - FAULT!
+
+
+Two memory acceses are required for each lookup, one additional access is required to acces the content.
+
+** Q: Given your understanding of how cache memory works, how do you think memory references to the page table will behave in the cache? Will they lead to a lot of cache hits (and thus fast accesses)? Or lots of misses (and thus slow accesses)?
+I think it will lead to lots of cache hits, because every memory access requires page table, and due to spatial locality, the same page will be accessed for multiple memory requests, thus guarenteeing their presence on the TLB.
