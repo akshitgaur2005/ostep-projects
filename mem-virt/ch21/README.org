@@ -1,0 +1,12 @@
+#+title: Chapter 21
+#+author: Akshit Gaur
+
+** Q: How doe CPU usage statistics change when running =mem=? Do the numbers in =user time= make sense? How does this change when running more than one instance of =mem=?
+Yes, after running =mem=, =us= shows a increase which is proportional to the number of =mem='s running. For example, on my system, running one =mem= makes =us= 8, while running two makes it 16!
+
+** Q: Run =./mem 1024=, and focus on =swpd= and =free=. What do you notice about the values? In particular, how does the =free= column change when the program terminates? Does the amount of free memory increase by the expected amount?
+=swpd= remains 0, =free= increases by 1078 mb instead of 1024!
+
+
+
+The questions from this chapter are mainly about observing.

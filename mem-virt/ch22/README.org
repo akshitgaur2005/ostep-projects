@@ -1,0 +1,46 @@
+#+title: Chapter 22
+#+author: Akshit Gaur
+
+** Q: Run =-s 0 -n 10= with policies =FIFO=, =LRU=, and =OPT= and compute the results.
+Cache Size: 3
+Trace: 8 7 4 2 5 4 7 3 4 5
+
+FIFO:
+[]
+8 -> Miss -> [8]
+7 -> Miss -> [8 7]
+4 -> Miss -> [8 7 4]
+2 -> Miss -> [7 4 2]
+5 -> Miss -> [4 2 5]
+4 -> Hits  -> [4 2 5]
+7 -> Miss -> [2 5 7]
+3 -> Miss -> [5 7 3]
+4 -> Miss -> [7 3 4]
+5 -> Miss -> [3 4 5]
+
+LRU:
+[]
+8 -> Miss -> [8]
+7 -> Miss -> [8 7]
+4 -> Miss -> [8 7 4]
+2 -> Miss -> [7 4 2]
+5 -> Miss -> [4 2 5]
+4 -> Hits  -> [2 5 4]
+7 -> Miss -> [5 4 7]
+3 -> Miss -> [4 7 3]
+4 -> Hits  -> [7 3 4]
+5 -> Miss -> [3 4 5]
+
+Opt:
+[]
+8 -> Miss -> [8]
+7 -> Miss -> [8 7]
+4 -> Miss -> [8 7 4]
+2 -> Miss -> [7 4 2]
+5 -> Miss -> [7 4 5]
+4 -> Hits  -> [7 4 5]
+7 -> Hits  -> [7 4 5]
+3 -> Miss -> [3 4 5]
+4 -> Hits  -> [3 4 5]
+5 -> Hits  -> [3 4 5]
+
